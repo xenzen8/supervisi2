@@ -27,6 +27,15 @@ td.expand-btn:hover{color:var(--blue)}
 .sort-icon{opacity:.4;font-size:10px}
 .sort-icon.asc::after{content:'↑';opacity:1}
 .sort-icon.desc::after{content:'↓';opacity:1}
+@media(max-width:768px){
+  .filter-bar{flex-direction:column;gap:8px;padding:.75rem 1rem}
+  .filter-group{width:100%}
+  .filter-group select,.filter-group input{min-width:0;width:100%}
+  .asp-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:480px){
+  .asp-grid{grid-template-columns:1fr 1fr}
+}
 @media print{
   .filter-bar,.no-print{display:none!important}
   .detail-row:not(.open){display:none!important}
@@ -36,22 +45,25 @@ td.expand-btn:hover{color:var(--blue)}
 <body>
 <nav>
   <div class="nav-brand">Supervisi <span>RS</span></div>
+  <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
   <div class="nav-links">
-    <a href="index.html">Beranda</a>
-    <a href="form.html">Formulir</a>
-    <a href="rekap.html" class="active">Rekap</a>
-    <a href="dashboard.html">Dashboard</a>
+    <a href="index.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Beranda</a>
+    <a href="form.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Formulir</a>
+    <a href="rekap.html" class="active" onclick="document.querySelector('.nav-links').classList.remove('open')">Rekap</a>
+    <a href="dashboard.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Dashboard</a>
   </div>
 </nav>
 
 <div class="container">
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:4px">
+  <div class="page-header">
     <div>
       <div class="page-title">Rekap & Riwayat Supervisi</div>
       <div class="page-sub" id="rekap-sub">Memuat data...</div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
-      <button class="btn btn-secondary" onclick="loadData()">
+    <div class="page-header-actions no-print">
+      <button class="refresh-btn" onclick="refreshRekap()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
         Refresh
       </button>
@@ -308,6 +320,13 @@ function exportCSV() {
   a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
   a.download = 'rekap-supervisi-' + new Date().toISOString().slice(0,10) + '.csv';
   a.click();
+}
+
+function refreshRekap() {
+  const btn = document.querySelector('.refresh-btn');
+  btn.classList.add('spinning');
+  loadData();
+  setTimeout(() => btn.classList.remove('spinning'), 800);
 }
 
 loadData();

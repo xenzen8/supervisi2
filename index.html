@@ -12,6 +12,7 @@
   display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .hero h1{font-size:22px;font-weight:700;color:var(--text);line-height:1.2}
 .hero p{font-size:13px;color:var(--text-sec);margin-top:4px}
+.hero-right{margin-left:auto;text-align:right;flex-shrink:0}
 .quick-btn{display:flex;align-items:center;gap:10px;padding:1rem 1.25rem;
   background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);
   text-decoration:none;color:var(--text);transition:all .15s;cursor:pointer}
@@ -31,16 +32,29 @@
 .rr-meta{font-size:11px;color:var(--text-sec);margin-top:1px}
 .empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text-sec)}
 .empty-state svg{margin-bottom:.75rem;opacity:.4}
+@media(max-width:768px){
+  .hero{flex-direction:column;align-items:flex-start;padding:1.25rem;gap:1rem}
+  .hero h1{font-size:18px}
+  .hero-right{margin-left:0;text-align:left;display:flex;gap:12px;align-items:center;width:100%}
+  .hero-right>div:last-child{font-size:10px}
+  .qb-icon{width:36px;height:36px}
+  .qb-title{font-size:12px}
+  .qb-sub{font-size:10px}
+  .quick-btn{padding:.75rem 1rem;gap:8px}
+}
 </style>
 </head>
 <body>
 <nav>
   <div class="nav-brand">Supervisi <span>RS</span></div>
+  <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
   <div class="nav-links">
-    <a href="index.html" class="active">Beranda</a>
-    <a href="form.html">Formulir</a>
-    <a href="rekap.html">Rekap</a>
-    <a href="dashboard.html">Dashboard</a>
+    <a href="index.html" class="active" onclick="document.querySelector('.nav-links').classList.remove('open')">Beranda</a>
+    <a href="form.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Formulir</a>
+    <a href="rekap.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Rekap</a>
+    <a href="dashboard.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Dashboard</a>
   </div>
 </nav>
 
@@ -55,10 +69,16 @@
       <h1 id="rs-name">Supervisi Keperawatan Rawat Inap</h1>
       <p id="rs-sub">Sistem pencatatan & pelaporan supervisi berbasis Google Sheets</p>
     </div>
-    <div style="margin-left:auto;text-align:right;flex-shrink:0">
-      <div id="today-date" style="font-size:13px;color:var(--text-sec)"></div>
-      <div id="stat-bulan" style="font-size:22px;font-weight:700;color:var(--text);line-height:1.2;margin-top:2px">–</div>
-      <div style="font-size:11px;color:var(--text-sec)">supervisi bulan ini</div>
+    <div class="hero-right">
+      <button class="refresh-btn" onclick="refreshPage()" title="Refresh data">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        Refresh
+      </button>
+      <div style="text-align:right">
+        <div id="today-date" style="font-size:13px;color:var(--text-sec)"></div>
+        <div id="stat-bulan" style="font-size:22px;font-weight:700;color:var(--text);line-height:1.2;margin-top:2px">–</div>
+        <div style="font-size:11px;color:var(--text-sec)">supervisi bulan ini</div>
+      </div>
     </div>
   </div>
 
@@ -218,6 +238,13 @@ function loadStats() {
     .then(res => {
       if (res.total !== undefined) document.getElementById('s-total').textContent = res.total;
     }).catch(() => {});
+}
+
+function refreshPage() {
+  const btn = document.querySelector('.refresh-btn');
+  btn.classList.add('spinning');
+  loadStats();
+  setTimeout(() => btn.classList.remove('spinning'), 800);
 }
 
 loadStats();

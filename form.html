@@ -31,22 +31,49 @@
 .success-screen{text-align:center;padding:2.5rem 1rem}
 .success-icon{width:64px;height:64px;background:var(--green-light);border-radius:50%;
   display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+@media(max-width:768px){
+  .step-bar{border-radius:var(--radius)}
+  .step{padding:8px 4px;font-size:11px}
+  .step-num{font-size:14px}
+  .step-lbl{font-size:9px}
+  .skor-summary{grid-template-columns:repeat(2,1fr)}
+  .skor-box-val{font-size:16px}
+  .total-box{flex-direction:column;gap:8px;text-align:center;padding:1rem}
+  .total-val{font-size:28px}
+}
+@media(max-width:480px){
+  .skor-summary{grid-template-columns:1fr 1fr}
+  .score-group{gap:4px}
+}
 </style>
 </head>
 <body>
 <nav>
   <div class="nav-brand">Supervisi <span>RS</span></div>
+  <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
   <div class="nav-links">
-    <a href="index.html">Beranda</a>
-    <a href="form.html" class="active">Formulir</a>
-    <a href="rekap.html">Rekap</a>
-    <a href="dashboard.html">Dashboard</a>
+    <a href="index.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Beranda</a>
+    <a href="form.html" class="active" onclick="document.querySelector('.nav-links').classList.remove('open')">Formulir</a>
+    <a href="rekap.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Rekap</a>
+    <a href="dashboard.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Dashboard</a>
   </div>
 </nav>
 
 <div class="container">
-  <div class="page-title">Formulir Supervisi Keperawatan</div>
-  <div class="page-sub">Isi semua bagian dengan cermat. Skor dihitung otomatis secara real-time.</div>
+  <div class="page-header">
+    <div>
+      <div class="page-title">Formulir Supervisi Keperawatan</div>
+      <div class="page-sub">Isi semua bagian dengan cermat. Skor dihitung otomatis secara real-time.</div>
+    </div>
+    <div class="page-header-actions">
+      <button class="refresh-btn" onclick="refreshFormPage()" title="Refresh halaman">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        Refresh
+      </button>
+    </div>
+  </div>
 
   <div id="toast-area"></div>
 
@@ -350,7 +377,7 @@ function buildPreview() {
         <div class="total-val">${total}%</div></div>
       <span class="badge ${kat.cls}" style="font-size:14px;padding:6px 14px">${kat.label}</span>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem">
+    <div class="skor-summary">
       ${instrumen.map((sec,i) => {
         const c = getKategori(skor_aspek[i]);
         return `<div class="skor-box"><div class="skor-box-lbl">${sec.judul.replace(/^[A-D]\.\s*/,'')}</div>
@@ -531,6 +558,15 @@ function showToast(msg, type='info') {
   const area = document.getElementById('toast-area');
   area.innerHTML = `<div class="toast toast-${type} show">${msg}</div>`;
   setTimeout(() => { area.innerHTML = ''; }, 4000);
+}
+
+function refreshFormPage() {
+  const btn = document.querySelector('.refresh-btn');
+  btn.classList.add('spinning');
+  setTimeout(() => {
+    btn.classList.remove('spinning');
+    location.reload();
+  }, 400);
 }
 </script>
 </body>
