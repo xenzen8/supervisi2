@@ -22,26 +22,42 @@
   font-size:12px;color:var(--text);background:var(--bg);font-family:inherit;cursor:pointer;outline:none}
 .period-select:focus{border-color:var(--blue-mid)}
 .no-data{text-align:center;padding:3rem 1rem;color:var(--text-sec);font-size:13px}
+.dash-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:768px){
+  .chart-card{padding:1rem}
+  .chart-wrap{height:200px}
+  .chart-wrap-tall{height:240px}
+  .dash-controls{width:100%}
+  .period-select{flex:1;min-width:0}
+  .rank-bar-wrap{width:60px}
+}
+@media(max-width:480px){
+  .chart-wrap{height:180px}
+  .chart-wrap-tall{height:200px}
+}
 </style>
 </head>
 <body>
 <nav>
   <div class="nav-brand">Supervisi <span>RS</span></div>
+  <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
   <div class="nav-links">
-    <a href="index.html">Beranda</a>
-    <a href="form.html">Formulir</a>
-    <a href="rekap.html">Rekap</a>
-    <a href="dashboard.html" class="active">Dashboard</a>
+    <a href="index.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Beranda</a>
+    <a href="form.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Formulir</a>
+    <a href="rekap.html" onclick="document.querySelector('.nav-links').classList.remove('open')">Rekap</a>
+    <a href="dashboard.html" class="active" onclick="document.querySelector('.nav-links').classList.remove('open')">Dashboard</a>
   </div>
 </nav>
 
 <div class="container">
-  <div class="top-row" style="margin-bottom:1rem">
+  <div class="page-header" style="margin-bottom:1rem">
     <div>
       <div class="page-title">Dashboard Analitik</div>
       <div class="page-sub">Visualisasi tren kinerja supervisi keperawatan</div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center">
+    <div class="dash-controls">
       <label style="font-size:12px;color:var(--text-sec)">Periode:</label>
       <select class="period-select" id="sel-periode" onchange="renderAll()">
         <option value="3">3 bulan terakhir</option>
@@ -52,8 +68,9 @@
       <select class="period-select" id="sel-ruangan" onchange="renderAll()">
         <option value="">Semua ruangan</option>
       </select>
-      <button class="btn btn-secondary btn-sm" onclick="loadData()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+      <button class="refresh-btn" onclick="refreshDashboard()" title="Refresh data">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+        Refresh
       </button>
     </div>
   </div>
@@ -359,6 +376,13 @@ async function loadData() {
     sel.appendChild(opt);
   });
   renderAll();
+}
+
+function refreshDashboard() {
+  const btn = document.querySelector('.refresh-btn');
+  btn.classList.add('spinning');
+  loadData();
+  setTimeout(() => btn.classList.remove('spinning'), 800);
 }
 
 loadData();
